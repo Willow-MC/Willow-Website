@@ -1,0 +1,114 @@
+<main id="main">
+<section class="hero">
+  <canvas id="willow" data-src="img/willow.png" role="img" aria-label="A pixel art willow by the water, its branches moving in the wind"></canvas>
+  <div class="wrap">
+    <h1>One Minecraft world, on all your cores</h1>
+    <p>Willow splits the world into regions that tick side by side. A busy farm on one end no longer slows down the fight on the other.</p>
+    <div class="actions"><a class="button" href="downloads.html">Download Willow</a><a class="button plain" href="docs/getting-started.html">Get started</a></div>
+    <p class="for">For Minecraft 26.2, 26.3 and 26.4.1</p>
+  </div>
+</section>
+
+<section class="wrap band regions">
+  <header><h2>Lag stays where it is</h2>
+  <p>Players and the chunks around them form a region, and every region has its own tick. Drag the players around, or click to add more.</p></header>
+  <div class="demo">
+    <div class="stage"><canvas id="map" role="img" aria-label="A map of chunks with players on it. Players who are close to each other share a region."></canvas></div>
+    <div class="panel">
+      <fieldset class="switch"><legend class="sr">Threads</legend>
+        <label><input type="radio" name="threads" value="one"><span>One thread</span></label>
+        <label><input type="radio" name="threads" value="all" checked><span>Willow</span></label></fieldset>
+      <div class="reads"><p><strong id="tps">20.0</strong> TPS</p><p><strong id="mspt">0</strong> ms per tick</p></div>
+      <ol id="cores" aria-label="Load of each core">
+        <li>Core 1<i></i></li><li>Core 2<i></i></li><li>Core 3<i></i></li><li>Core 4<i></i></li><li>Core 5<i></i></li><li>Core 6<i></i></li>
+      </ol>
+      <div class="knobs"><button type="button" id="more">Add 5 players</button><button type="button" id="gather">Bring together</button><button type="button" id="spread">Spread out</button></div>
+    </div>
+  </div>
+  <p class="caption"><span id="map-say"></span> This is a drawing of the idea, not a measurement. Players who all stand in one place still share one region.</p>
+</section>
+
+<section class="deep">
+  <div class="wrap band">
+    <header><h2>What you get on top of Canvas</h2>
+    <p>Willow starts from Canvas, Folia and Paper. This is what we added.</p></header>
+    <div class="gets">
+      <div class="big"><h3>Ticks that cost less</h3>
+        <p>Villagers, mob AI, collisions, redstone, hoppers and the locator bar do less work for the same result. Loaded chunks share what is the same in many of them. Packets are encoded once for everyone who gets them.</p>
+        <p>Options that change how the game plays say so, and they are off until you turn them on.</p></div>
+      <div><h3>Harder to cheat</h3>
+        <p>Items carry serials, clicks are checked before they count, and a duplicated stack ends up in quarantine. Hidden caves, beds and plugin names never reach a modified client.</p><a href="docs/security.html">How the protection works</a></div>
+      <div><h3>Fair fights at any ping</h3>
+        <p>Knockback, crystals, wind charges and durability can behave the same for everyone. Each one is a switch, also while the server runs.</p><a href="docs/combat.html">All PvP options</a></div>
+      <div><h3>Far view, few chunks loaded</h3>
+        <p>Distant chunks come from a packet cache instead of being kept loaded, so a long view distance doesn't fill your memory.</p><a href="docs/config-server.html#horizon-streaming">See the options</a></div>
+      <div><h3>Vaults for your plugins</h3>
+        <p>Plugins can give players extra storage that saves together with their inventory. We killed the server 12 times in the middle of it, and every item was there exactly once.</p><a href="docs/api.html">Read the API</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap band split">
+  <header><h2>Tell it what you want</h2>
+  <p>Pick a goal and see which lines to change. Willow has {{options}} options, and every one explains itself in the file and on this site.</p>
+  <fieldset id="picker"><legend class="sr">Goal</legend>
+    <label><input type="radio" name="goal" value="bases" checked><span>Keep bases hidden</span></label>
+    <label><input type="radio" name="goal" value="pvp"><span>Make PvP fair at a high ping</span></label>
+    <label><input type="radio" name="goal" value="lag"><span>Stop lag machines</span></label>
+    <label><input type="radio" name="goal" value="crowd"><span>Get through busy evenings</span></label>
+    <label><input type="radio" name="goal" value="disk"><span>Use less disk space</span></label>
+  </fieldset>
+  <a class="button plain" href="docs/config-server.html">Browse every option</a></header>
+  <figure class="file" aria-live="polite"><figcaption id="file"></figcaption><div id="lines"></div><p id="what"></p></figure>
+</section>
+
+<section class="deep">
+  <div class="wrap band split flip">
+    <figure class="shot"><img src="img/profiler.png" alt="The Willow profiler in a browser, with a summary of why the server lags and the call tree of each region" width="1080" height="760" loading="lazy"><figcaption class="caption">An example recording: one busy region out of nine.</figcaption></figure>
+    <header><h2>It tells you why it lags</h2>
+    <p>The profiler always remembers the last ten minutes. When someone says it lagged, ask it what happened, after the fact and in plain words.</p>
+    <figure class="code small"><pre><code>/willow profiler why
+/willow profiler open</code></pre></figure>
+    <p>The second command opens the full picture in your browser: every region, every plugin, every slow tick.</p>
+    <a href="docs/profiler.html">Read about the profiler</a></header>
+  </div>
+</section>
+
+<section class="wrap band">
+  <header><h2>What we measured</h2>
+  <p>Our own test worlds, on one 16-core server. Yours will differ, so try it with a copy of your world.</p></header>
+  <div id="bars">
+    <div class="measure"><h3>The same world on disk</h3>
+      <p class="bar"><span>Anvil (.mca)</span><i style="--w:100%"></i><b>87.8 MB</b></p>
+      <p class="bar ours"><span>Willow (.willow)</span><i style="--w:31.7%"></i><b>27.8 MB</b></p>
+      <small>Right after converting. After a lot of saving the .willow files settled at 42.8 MB, about half of Anvil. The format is experimental and off by default.</small></div>
+    <div class="measure"><h3>Saving a finished chunk</h3>
+      <p class="bar"><span>Anvil</span><i style="--w:100%"></i><b>0.59 ms</b></p>
+      <p class="bar ours"><span>Willow format</span><i style="--w:52.5%"></i><b>0.31 ms</b></p>
+      <small>Average for each chunk, including the compression.</small></div>
+    <div class="measure"><h3>New chunks a minute on 26.3</h3>
+      <p class="bar"><span>Before</span><i style="--w:58.6%"></i><b>36,900</b></p>
+      <p class="bar ours"><span>With our terrain work</span><i style="--w:100%"></i><b>63,000</b></p>
+      <small>Players flying into new terrain, average of three runs. Before is Willow without our faster terrain generation.</small></div>
+  </div>
+</section>
+
+<section class="deep">
+  <div class="wrap band asks">
+    <header><h2>Before you switch</h2></header>
+    <div>
+      <details open><summary>Do my plugins work?</summary><p>Plugins that support Folia do. Plugins that were only made for Paper or Spigot don't load, because the world runs on several threads. <a href="docs/plugins.html">What a plugin needs</a></p></details>
+      <details><summary>Is it stable enough for my server?</summary><p>Willow is an experimental fork. 26.2 is the version we have tested the most. Take a backup first, and try it on a copy of your server.</p></details>
+      <details><summary>Will players notice a difference?</summary><p>They shouldn't, other than less lag. Whatever changes the game is an option that is off by default and says what it changes.</p></details>
+      <details><summary>Does it help if everyone stands at spawn?</summary><p>One crowd is one region, so it runs on one core like on any other server. Willow makes that single tick cheaper, but splitting only helps when players spread out.</p></details>
+      <details><summary>Can I go back?</summary><p>Yes, to other servers of the same Minecraft version. If you turned on the .willow format, export your world first. <a href="docs/storage.html#going-back">How to export</a></p></details>
+    </div>
+  </div>
+</section>
+
+<section class="wrap band last">
+  <h2>Put your world on Willow</h2>
+  <p>One jar, your own world and a backup is all it takes.</p>
+  <div class="actions"><a class="button" href="downloads.html">Download Willow</a><a class="button plain" href="docs/switching.html">Switch from another server</a></div>
+</section>
+</main>

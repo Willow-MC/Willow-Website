@@ -1,0 +1,694 @@
+# Global Configuration for Willow
+#
+# This is the server-wide configuration file provided by
+# Willow. This config holds options that are set across the
+# entire server, and cannot be overridden per-world. You are
+# free to modify, add, or remove comments as you please.
+#
+# You may refresh this configuration at runtime using the
+# "/willow reload" command, however it is not recommended to
+# do this during production, as this can cause issues like
+# unexpected crashes or unintended behavior.
+#
+# All defaults for the options provided in this configuration
+# are configured for upstream compatibility over performance.
+# You must do some manual configuration to get some of the
+# performance benefits Willow provides.
+#
+# If you have questions about certain configuration options
+# please check the repository. As a general rule, if you don't
+# know what a certain option does, DO NOT TOUCH IT.
+# https://github.com/FlxmeMC/Willow
+
+region-scheduler:
+   # Configurations for the AFFINITY scheduler provided by Willow. They only take effect while
+   # the "threaded-regions.scheduler" option in "paper-global.yml" is "AFFINITY", the default
+   # for new servers
+   affinity-scheduler:
+      # The maximum amount of time, in milliseconds, a thread will delay the execution of a
+      # scheduled task before allowing other threads to steal it for execution.
+      #
+      # Note: A smaller value reduces task deadline delays but increases potential task stealing between threads
+      steal-threshold-millis: 1
+      # Buffer time (in milliseconds) before tick deadline to stop executing intermediate tasks.
+      # Ensures runTick() can start on time, at the deadline.
+      #
+      # Default: 0.1ms, Higher is safer, lower means more work is done
+      run-tasks-buffer-millis: 0.08
+      # The cpus to pin the threads of the AFFINITY region scheduler to, one per thread. Only used
+      # when "enableAffinitySchedulerCpuAffinity" is on. Leave empty to have the cpus picked
+      # automatically
+      tick-region-affinity: [
+         ]
+      # Pins each thread of the AFFINITY region scheduler to a cpu of its own. Uses
+      # "tickRegionAffinity" if that is set, otherwise each thread gets its own physical core
+      # while there are enough of them. With more threads than cpus nothing is pinned and
+      # "l3Grouping" applies instead. Works on Linux and Windows
+      enable-affinity-scheduler-cpu-affinity: false
+      # Keeps each thread of the AFFINITY region scheduler on cores that share an L3 cache, and
+      # has idle threads take late regions from threads on the same L3 first
+      # Possible values(can be lowercase):
+      #  - AUTO - Groups threads when the server can use more than one L3 cache, does nothing otherwise
+      #  - OFF - Threads can run on any core
+      l3-grouping: "OFF"
+   # Amount of time between the end and next start of a region tick where the server will log a
+   # warning that the scheduler is overloaded. Can help catch if you need to allocate more
+   # threads or help identify deadline missing issues
+   overloaded-log-millis: 5000
+   # The default tick rate for the scheduler. Vanilla is 20, the game will run faster or slower
+   # depending on how you adjust this value. Note this should really only be used for debugging
+   # purposes and for custom environments that require this change
+   default-tick-rate: 20.0
+   # Willow introduces extra tick thread checks to help catch plugin issues. This determines
+   # how aggressive the new guards are
+   # Possible values(can be lowercase):
+   #  - SILENT - Doesn't say anything or do anything
+   #  - LOG - Just logs a warning in console, but continues the operation
+   #  - THROW - Throws an exception, can crash the server. Good for ensuring correctness
+   guard-severity: "THROW"
+   # This option prevents the attempted movement of entities with excessive velocity from
+   # exceeding the region bounds by setting the velocity of the entity to 0 if it attempts to
+   # move outside of the region. Note this option does not take collisions into account, and it
+   # will calculate this from the raw velocity, which is a much stricter way to govern this
+   # safe guard. By disabling this, if the entity is still attempting to move out of region
+   # after applying collisions, a warning will show in console and the entity will instead be
+   # teleported to prevent the server from crashing.
+   prevent-excessive-velocity-move-out-of-region: false
+chunk-system:
+   # The worldgen processes creates a lot of unnecessary fluid post-processing tasks, which can
+   # overload the server and cause stuttering when generating new chunks. Depending on the
+   # algorithm chosen, this can help reduce stutter and improve performance when generating
+   # chunks
+   # Possible values(can be lowercase):
+   #  - VANILLA - Normal post processing algorithm, everything is processed
+   #  - DISABLED - Disables fluid post processing entirely
+   #  - FILTERED - C2MEs algorithm to filter unnecessary post processing tasks
+   fluid-post-processing-algorithm: "VANILLA"
+   # Treasure map locating is a very expensive operation, leading to most production servers
+   # disabling it. This option tries to optimize the treasure map initial search to make this
+   # less expensive on item creation
+   optimize-treasure-map-locating: false
+   # Looks for structures on separate threads when a cartographer reaches a level with explorer
+   # maps, a player throws an eye of ender, a dolphin was fed or a player uses /locate
+   # structure. Such a search can otherwise stop everything around the player for up to several
+   # seconds. This changes the timing of the game: the eye is thrown and used up when the
+   # search is done, not when the player clicks, and stays in the hand if the player let go of
+   # it, died, changed worlds or went far away. A player can only have one search at a time. A
+   # cartographer gets its new trades later if the search takes longer than the usual 2
+   # seconds, and looks for every map it could offer on that level instead of just the one it
+   # picks. A dolphin waits before it leads the way. Treasure maps in chests, other trades and
+   # plugins still wait for the search like in Vanilla
+   search-structures-in-background: false
+   # How much the threads that load and generate chunks step back when all CPUs are busy, so
+   # region ticks and the network get more of the CPU. This is the Linux nice value, from 0
+   # (off) to 19, other systems ignore it. While CPUs are free it makes no difference. Next to
+   # a busy tick thread a worker gets about a third of a CPU with 3 and a quarter with 5, much
+   # higher values make regions that wait for a chunk wait longer. Can only be changed with a
+   # restart
+   worker-niceness: 3
+chunk-storage:
+   # How chunks, entities and points of interest are stored. Only read when the server starts.
+   # WILLOW is experimental, back up your worlds before trying it. Once a world has .willow
+   # files the server does not start with ANVIL anymore, because it would load outdated chunks.
+   # To go back, start once with "--exportAnvil <empty folder>" and follow the instructions
+   # Possible values(can be lowercase):
+   #  - ANVIL - The normal .mca files
+   #  - WILLOW - Smaller .willow files with checksums. Existing .mca files are read but never changed
+   format: "ANVIL"
+   # How hard the WILLOW format compresses. Higher is smaller and slower
+   compression-level: 6
+   # Unpacks every chunk again and compares it before it is written in the WILLOW format
+   verify-writes: true
+   # How often written chunks are forced to disk, in milliseconds. A power cut can cost the
+   # chunks saved in this time. 0 leaves it to the operating system until the server stops.
+   # Only for the WILLOW format
+   sync-interval-millis: 5000
+   # Converts a chunk to the WILLOW format when it is first loaded, instead of when it is next
+   # saved
+   migrate-on-read: false
+   # Converts all .mca files to the WILLOW format little by little while the server runs. This
+   # is the limit for each folder of each world, 0 turns it off
+   background-migration-chunks-per-second: 0
+   # Converts all .mca files to the WILLOW format before the worlds load. The .mca files are
+   # kept, so this needs free disk space. It can be interrupted at any time and carries on at
+   # the next start
+   convert-before-start: false
+   # A .willow file is rewritten once this share of it is outdated. Lower saves space and
+   # writes more
+   compaction-dead-share: 0.5
+vanilla-fixes:
+   # Fixes low firework propulsion in the void
+   # https://bugs.mojang.com/browse/MC/issues/MC-261810
+   mc261810: false
+   # Fixes blocks of raw copper using stone sounds instead of copper sounds
+   # https://bugs.mojang.com/browse/MC/issues/MC-223153
+   mc223153: false
+   # Fixes cured baby zombies staying as jockey variants
+   # https://bugs.mojang.com/browse/MC/issues/MC-200418
+   mc200418: false
+   # Fixes cave spiders and spiders with the small scale attribute spinning around when walking
+   # https://bugs.mojang.com/browse/MC/issues/MC-94054
+   mc94054: false
+   # Fixes raid horn blare sounds being controlled by the Friendly Creatures sound slider
+   # https://bugs.mojang.com/browse/MC/issues/MC-245394
+   mc245394: false
+   # Fixes explosion sounds and particles not being produced when a shulker bullet hits an
+   # entity
+   # https://bugs.mojang.com/browse/MC/issues/MC-227337
+   mc227337: false
+   # Fixes shulker bullets not producing bubble particles when moving through water
+   # https://bugs.mojang.com/browse/MC/issues/MC-221257
+   mc221257: false
+   # Fixes item drops by entities that were killed by lightning instantly disappearing
+   # https://bugs.mojang.com/browse/MC/issues/MC-206922
+   mc206922: false
+   # Fixes dying puffed pufferfishes still stinging players
+   # https://bugs.mojang.com/browse/MC/issues/MC-155509
+   mc155509: false
+   # Fixes armor stands destroyed by explosions/lava/fire not producing particles
+   # https://bugs.mojang.com/browse/MC/issues/MC-132878
+   mc132878: false
+   # Fixes skeletons and illusioners not looking up/down at their target while strafing
+   # https://bugs.mojang.com/browse/MC/issues/MC-121706
+   mc121706: false
+   # Fixes elytra firework boosts continuing while in spectator mode
+   # https://bugs.mojang.com/browse/MC/issues/MC-119754
+   mc119754: false
+   # Fixes killing entities with a fishing rod not counting as a kill
+   # https://bugs.mojang.com/browse/MC/issues/MC-100991
+   mc100991: false
+   # Fixes chickens, blazes and withers emitting particles during landing despite falling
+   # slowly
+   # https://bugs.mojang.com/browse/MC/issues/MC-30391
+   mc30391: false
+   # Fixes group AI of some mobs breaking when their target dies
+   # https://bugs.mojang.com/browse/MC/issues/MC-183990
+   mc183990: false
+   # Fixes wearing enchanted boots with depth strider decreasing the strength of the riptide
+   # enchantment
+   # https://bugs.mojang.com/browse/MC/issues/MC-136249
+   mc136249: false
+networking:
+   # The ClientboundSetEntityMotionPacket, also known as the entity velocity packet, can often
+   # consume major amounts of network usage, often being up to 60% on large production servers
+   # This option filters the unnecessary packets sent, while still maintaining Vanilla visual
+   # effects
+   filter-velocity-packet: false
+   # Doesn't send the lore of items shown by entities, like dropped items, item frames and item
+   # displays. No entity renders it, and encoding lore text is most of the cost of sending such
+   # an item. The item itself keeps its lore
+   strip-lore-from-entity-items: false
+   # Splits players into buckets to be spread evenly across the playerlist tick
+   alternative-player-list-tick: false
+   # If alternative playerlist tick is enabled, this is the interval in ticks for how often
+   # each bucket will be ticked
+   player-info-send-interval: 600
+   # Uses a different approach to keepalive ping timeouts. Enabling this sends a keepalive
+   # packet once per second to a player, and only kicks for timeout if none of them were
+   # responded to in 30 seconds. Responding to any of them in any order will keep the player
+   # connected.
+   #
+   # AKA, it won't kick your players because one packet gets dropped somewhere along the lines
+   purpur-alternative-keepalive: false
+   # Derived from Leaf, this synchronizes the player immediately when knocked back
+   flush-location-while-knockback: false
+   # Maximum number of sound broadcasts per player per tick in dense crowds to prevent O(N^2)
+   # footstep/sound packet storms in crowded hubs.
+   dense-sound-limit-per-tick: 4
+   # When enabled, dynamically scales entity tracker update interval (1 -> 2 ticks for
+   # non-attacking movement) when more than 150 players are tracking an entity. Defaults to
+   # false for 100% vanilla parity.
+   adaptive-crowd-tracker: false
+   # Uses io_uring for player connections on Linux, which needs fewer system calls than epoll.
+   # Docker blocks it unless its seccomp profile allows it. Epoll is used when it isn't
+   # available.
+   io-uring: false
+   # Number of threads that send and receive packets, 0 picks one from the number of CPUs
+   network-threads: 0
+   # Holds back distant chunks for a player while this much data is still waiting to go out to
+   # them, so a slow connection doesn't delay movement and combat behind chunks. 0 turns it
+   # off.
+   chunk-backlog-kilobytes: 512
+# The server mod name displayed in server listings and client info
+server-mod-name: "Willow"
+# Folia's portaling rewrite makes the world loading screen not display on the client
+# properly, and instead shows an empty void. With this enabled, Willow will display the
+# proper world loading screen
+display-world-load-screen-for-cross-region-transfers: true
+# Whether to cache expensive CraftEntityType#minecraftToBukkit call
+cache-minecraft2-bukkit-entity-type-conversion: true
+# Enables creation of tile entity snapshots on retrieving blockstates
+tile-entity-snapshot-creation: false
+purpur-containers:
+   # The amount of rows for the barrel block
+   barrel-rows: 3
+   # Whether to use 6 rows for the player ender chest, rather than the normal 3
+   ender-chest-six-rows: false
+   # Whether to use a permission based system for defining the size of ender chests per player
+   # Valid permissions
+   #  - purpur.enderchest.rows.six
+   #  - purpur.enderchest.rows.five
+   #  - purpur.enderchest.rows.four
+   #  - purpur.enderchest.rows.three
+   #  - purpur.enderchest.rows.two
+   #  - purpur.enderchest.rows.one
+   ender-chest-permission-rows: false
+   # Whether items should remain stored in slots, even if those slots become inaccessible
+   # through permissions
+   ender-chest-persist-hidden-rows: true
+blacklist-non-player-entities-from-entering-nether-portals: false
+blacklist-non-player-entities-from-entering-end-portals: false
+blacklist-non-player-entities-from-entering-gateway-portals: false
+chat:
+   # Disables Minecraft chat signing to prevent player chat reporting
+   disable-chat-reporting: false
+   # Disables Minecraft chat verification ordering
+   disable-chat-verification-order: false
+logs:
+   # Auto-removes old log files from the "logs" directory
+   enable-log-cleaner: false
+   # The amount of the time since the log file was last edited until it will be deleted
+   cleaner-time-span: "30d"
+   # Logs when a pearl is saved or loaded from Willow's pearl save rewrite
+   log-ender-pearl-rewrite-actions: true
+enchant-command:
+   # Uncaps the max level, allowing you to enchant to any level, even beyond the max
+   uncap-max-level: false
+   # Allows setting enchants on items that normally do not support that enchantment
+   allow-enchants-on-unsupported-items: false
+   # Allows setting enchants on items with incompatible enchants. e.g. Protection & Blast
+   # Protection
+   allow-enchanting-with-incompatible-enchants: false
+# Disables the locator bar globally, removing the need to disable it using gamerules
+# per-world
+disable-locator-bar-in-all-worlds: false
+# Folia breaks a lot of autosave features. Willow restores these, and this section allows
+# more specific configuration of autosave functionalities
+autosave:
+   # The time frequency of how often to autosave the enabled selection. Default is 5 minutes to
+   # match upstream
+   autosave-frequency: "5m"
+   autosave-scoreboards: true
+   autosave-stopwatches: true
+   autosave-pearls: true
+   autosave-custom-boss-events: true
+   autosave-time: true
+   autosave-maps: true
+   autosave-command-storage: true
+   autosave-weather: true
+   autosave-gamerules: true
+   autosave-players: true
+   # Writes the data of players who quit in the background, instead of having their region wait
+   # for the disk. Helps servers with a slow disk where many players come and go. Rejoining is
+   # always safe, but if the server is killed or loses power right after someone quit, they can
+   # come back with an older save than the world around them, which can duplicate or lose
+   # items. Stopping the server normally waits for everything to be written.
+   write-quits-in-background: false
+combat:
+   # Melee knockback that fits what the victim's client will be doing when it arrives, not what
+   # the server still sees. Players who land before that get the normal lift instead of being
+   # hit into the ground. OFF: vanilla. ARRIVAL: the knockback-sync plugin, same as "/kbsync
+   # on". MINEMEN, EQUALIZED and MCPVP: the rules of those servers. "/kbsync" changes it until
+   # the next restart.
+   kb-sync-mode: "OFF"
+   # Ping in ms below which ARRIVAL doesn't predict anything, also subtracted by MCPVP
+   kb-sync-ping-floor-ms: 25
+   # Maximum ticks ahead KB sync may predict
+   kb-sync-max-ticks: 6
+   # How far above the ground a player can be for ARRIVAL to count a late landing, and for
+   # MCPVP to count any
+   kb-sync-arrival-reach: 1.3
+   # Time in ms after MCPVP changed the knockback of a player before it can do so again
+   kb-sync-mcpvp-cooldown-ms: 250
+   # Makes end crystals as fast for players with a high ping as without one. Clicks on crystals
+   # that are already gone, or that the client can't see yet, hit or place the one they were
+   # meant for. "/fastcrystals" changes it until the next restart.
+   fast-crystals-enabled: false
+   # Which right clicks on a crystal place the next one. NEXT_TICK: all, right away if the
+   # crystal is already gone and otherwise in the next tick if it is gone by then. ARRIVAL:
+   # only those on crystals that are already gone.
+   fast-crystals-place-mode: "NEXT_TICK"
+   # Lets missed swings also break crystals the client already knew about, and swings while
+   # mining
+   fast-crystals-lenient-break: false
+   # How many placed and destroyed crystals each region remembers
+   fast-crystals-history-size: 256
+   # Maximum age in ticks before fast crystal history entries expire
+   fast-crystals-max-age-ticks: 200
+   # Wind charges thrown by players fly exactly where they are aimed instead of with a random
+   # spread, and hit entities within 0.3 blocks from the first tick on. In vanilla this margin
+   # only grows to that during the first 8 ticks. "/windcharges" changes it until the next
+   # restart.
+   precise-wind-charges: false
+   # Removes the luck from Unbreaking on armor, shields and elytras. Every hit costs the
+   # average instead, so two equal sets of armor last equally long. "/consistentdurability"
+   # changes this and the next option until the next restart.
+   consistent-unbreaking: false
+   # Gliding costs an elytra one point of durability per second in total, also with many short
+   # glides, which are free in vanilla as long as each stays below a second. Unbreaking on
+   # elytras works without luck then as well.
+   consistent-elytra-durability: false
+   # Bypasses region-tick hold batching for latency-critical combat packets
+   immediate-combat-flush: true
+   # Applies knockback motion within the same damage pass
+   same-pass-hurt-motion: false
+   # Sends the movement of players to others every tick instead of every second one like
+   # vanilla. Opponents move smoother and are shown up to 50 ms closer to where they really
+   # are, which changes how PvP feels. Sends about twice as many movement packets. Applies to
+   # players who join after changing it.
+   track-players-every-tick: false
+   # Enables keepalive RTT EMA smoothing for combat latency estimation
+   latency-ema-smoothing: true
+security:
+   # Master toggle for Willow's native security engine (Anti-Dupe + Anti-Freecam)
+   enabled: true
+   # Permission required to receive security alerts in chat
+   notify-permission: "willow.security.notify"
+   anti-dupe:
+      # Enables Willow's native anti-dupe transaction and packet engine
+      enabled: true
+      # Anti-dupe enforcement mode: AUDIT, CANCEL, or QUARANTINE
+      mode: "QUARANTINE"
+      item-identity:
+         enabled: true
+         algorithm: "SIPHASH_2_4"
+         key-file: "config/willow-security.key"
+         shared-secret: ""
+         force-unique-items: [
+            ]
+         max-canonical-cache: 200000
+         two-stage-required-matches: 2
+         two-stage-expiry-seconds: 30
+      transaction-guard:
+         enabled: true
+         block-click-during-death: true
+         block-click-during-transfer: true
+         block-click-during-disconnect: true
+         monitor-hoppers: true
+         monitor-pistons: true
+         max-recursive-depth: 18
+         drip-window-seconds: 30
+         drip-min-events: 3
+         drip-min-quantity: 8
+      packet-sanitizer:
+         enabled: true
+         max-book-pages: 100
+         max-book-page-bytes: 4096
+         max-book-total-bytes: 409600
+         max-book-title-length: 32
+         max-sign-line-length: 384
+         max-drops-per-tick: 16
+         max-bulk-drops-per-second: 64
+         max-shulker-nesting-depth: 17
+         max-bundle-nesting-depth: 16
+         max-nbt-depth: 16
+         max-nbt-bytes: 65536
+      stabilization:
+         enabled: true
+         transfer-grace-ticks: 10
+         death-grace-ticks: 20
+         login-grace-ticks: 20
+         teleport-grace-ticks: 10
+      quarantine:
+         enabled: true
+         max-entries: 512
+         log-full-payload: false
+      admin-guard:
+         enabled: false
+         restrict-op: false
+         restrict-creative: false
+         block-op-command: false
+         allowed-op-uuids: [
+            ]
+         allowed-creative-uuids: [
+            ]
+   anti-freecam:
+      # Hides caves, geodes and buried containers a player can't see, and rejects actions through
+      # walls. Off by default: chunks are sent again when more of them comes into view, which
+      # costs tick time and bandwidth. The strip options and scrambled entity ids work without it
+      enabled: false
+      # Anti-freecam action mode: AUDIT, CANCEL, or KICK
+      mode: "CANCEL"
+      validate-block-break: true
+      validate-block-interact: true
+      validate-container-open: true
+      validate-entity-interact: true
+      validate-sign-edit: true
+      reject-head-in-solid: true
+      entity-reach-leniency-base: 3.0
+      entity-reach-leniency-max: 3.0
+      min-look-dot-product: -0.25
+      history-min-ticks: 3
+      history-max-ticks: 10
+      active-container-check-enabled: true
+      close-on-occlusion: false
+      active-container-interval-ticks: 4
+      occlusion-grace-checks: 2
+      # Optional packet-layer container/spawner masking mode: OFF, SEALED_UNDERGROUND, SEALED_ALL,
+      # or CAVE_OCCLUSION
+      occlusion-mode: "CAVE_OCCLUSION"
+      occlusion-max-y: 50
+      occlusion-reveal-radius: 3
+      # Chunk radius around a player within which caves they were already sent keep getting live
+      # updates in CAVE_OCCLUSION mode
+      cave-occlusion-reveal-radius-chunks: 3
+      # Y coordinate threshold below which sections are eligible for CAVE_OCCLUSION masking
+      cave-occlusion-surface-threshold-y: 128
+      # Sends closed amethyst geodes as plain stone without their light until a player is about to
+      # reach them
+      hide-closed-geodes: true
+      mask-containers: true
+      mask-spawners: true
+      # Strips sensitive entity metadata (health/inventory-like tags) from non-self entities
+      strip-non-self-entity-metadata: true
+      # Strips enchanted/detailed equipment payloads from non-self entities when occluded
+      strip-non-self-equipment: true
+      # Obscures exact coordinates of global level events (boss spawn/portal/dragon) to defeat
+      # exploit trackers
+      strip-global-level-event-coords: true
+      # Leaves out the light amethyst gives off inside closed geodes. Light in caves nobody can
+      # look into is never sent
+      zero-occluded-block-light: true
+      # Normalizes rotated deepslate axis (X/Z -> Y) in masked sections to defeat
+      # rotated-deepslate stash finders
+      normalize-rotated-deepslate: true
+      # Masks beehive and bee nest honey levels to 0 for distant viewers to defeat chunk activity
+      # finders
+      mask-distant-beehive-honey: true
+      # Scrambles newly allocated entity IDs using a per-boot bijective 30-bit permutation to
+      # defeat entity-ID base finders
+      scramble-entity-ids: true
+      # Suppresses occluded sounds, particles, block events, and destruction packets for viewers
+      # who cannot see the section
+      suppress-occluded-audio-particles: true
+      # Has no effect any more, since 26.4 clients do not get the biome seed at all
+      randomize-client-biome-seed: true
+      kick-threshold: 18.0
+      decay-per-second: 1.0
+      bypass-permission: "willow.security.bypass"
+plugin-hider:
+   # Keeps players from finding out which plugins the server runs. Commands they don't know
+   # about get the same answer as commands that don't exist, also in tab completion, and the
+   # names plugins leave in packets are replaced.
+   enabled: true
+   # The only commands players without the bypass permission can use and see, without the
+   # slash. Add the commands of your plugins that are meant for players, with their aliases.
+   # The console says once when a player tries one that is missing here. Names no plugin uses
+   # do no harm. Commands of the server that list plugins, like /plugins, /version and /help,
+   # stay hidden even if they are listed here, but a plugin's own /help can be shown.
+   visible-commands:
+   - "msg"
+   - "tell"
+   - "w"
+   - "whisper"
+   - "r"
+   - "reply"
+   - "me"
+   - "teammsg"
+   - "tm"
+   - "ignore"
+   - "unignore"
+   - "spawn"
+   - "rtp"
+   - "tpa"
+   - "tpahere"
+   - "tpaccept"
+   - "tpdeny"
+   - "tpacancel"
+   - "back"
+   - "home"
+   - "homes"
+   - "sethome"
+   - "delhome"
+   - "warp"
+   - "warps"
+   - "bal"
+   - "balance"
+   - "money"
+   - "pay"
+   - "baltop"
+   - "shop"
+   - "sell"
+   - "ah"
+   - "auction"
+   - "auctionhouse"
+   - "bounty"
+   - "bounties"
+   - "orders"
+   - "kit"
+   - "kits"
+   - "crate"
+   - "crates"
+   - "quest"
+   - "quests"
+   - "daily"
+   - "rewards"
+   - "stats"
+   - "leaderboard"
+   - "leaderboards"
+   - "party"
+   - "friend"
+   - "friends"
+   - "team"
+   - "duel"
+   - "queue"
+   - "leave"
+   - "spectate"
+   - "afk"
+   - "settings"
+   - "rules"
+   - "discord"
+   - "store"
+   - "vote"
+   - "link"
+   - "report"
+   - "hub"
+   - "lobby"
+   # Names of plugins, like BSMPCore, whose commands and aliases are all shown to the players
+   # who have the permission for them, without listing every one above. For anyone else they
+   # still look like they don't exist. The names of these plugins stay hidden, so
+   # "plugin:command" doesn't work for players.
+   trusted-plugins: [
+      ]
+   # Shows players the commands they can use in tab completion. Plugin scanners guess plugins
+   # from these names, like EssentialsX from /spawn, whether they are right or not. Turn this
+   # off to give them nothing to guess from. The commands still work, but players have to know
+   # them and get no completions, not even player names after /msg.
+   show-commands: true
+   # Plugin message channels players may send and receive on, exact names or "namespace:*".
+   # Only add the ones that a client mod or the proxy needs. The list of channels the server
+   # listens on is never sent.
+   visible-channels:
+   - "bungeecord:main"
+   # Replaces what plugins store in items with a random looking number for everyone who isn't
+   # in creative mode, who would otherwise see it with a mod. Turn this off if a client mod or
+   # resource pack has to read that data
+   mask-item-data: true
+   # Replaces the names plugins give to scoreboards, attribute modifiers, advancements and
+   # click actions, which are never shown in game but can be read by mods
+   mask-internal-names: true
+   # Players with this permission see and can use everything. Operators have it by default.
+   # Leave empty to hide plugins from everyone but the console
+   bypass-permission: "willow.pluginhider.bypass"
+horizon-streaming:
+   # Enables Willow's view-only horizon streaming and compressed surface packet cache for high
+   # view distances
+   enabled: true
+   # Maximum memory budget in MB for the compressed horizon packet cache (0 = auto-scaled by
+   # max heap)
+   cache-budget-mb: 0
+   # Chunk buffer beyond simulation distance before releasing server-side full tickets on sent
+   # horizon chunks
+   min-distance-buffer: 2
+lag-machines:
+   # Finds lag machines and warns staff about them. Nothing is looked at while a region keeps
+   # up, and there are no limits on what players can build: only a small area that takes a
+   # large part of every tick for several seconds, while its region can't keep up, counts as a
+   # lag machine. Off by default.
+   enabled: false
+   # Whether to also stop them. Whatever makes the area slow (redstone, block entities, or
+   # objects like minecarts and TNT) stands still there for a while, as if it was outside of
+   # the simulation distance. Nothing is removed. Mobs are only slowed down. Turn this off to
+   # only get the warnings.
+   stop: true
+   # Average tick time from which a region can't keep up, 50 is where it drops below 20 TPS
+   overloaded-tick-millis: 50.0
+   # How much of every tick an area of 5 by 5 chunks has to take to count as a lag machine,
+   # twice as much if it is only mobs. A large base with farms, sorters and animals takes 1 to
+   # 2 on a fast CPU. Players are not counted.
+   machine-tick-millis: 10.0
+   # How long to stop a lag machine for, twice as long every time it comes back
+   stop-seconds: 30
+   # The longest a lag machine is stopped for at once
+   max-stop-seconds: 600
+   # Who gets the warnings, operators have this by default. They are always in the console too
+   notify-permission: "willow.lagmachines.notify"
+dynamic-activation:
+   # Enables distance-aware dynamic AI/Brain activation throttling for mobs beyond
+   # startDistance
+   enabled: true
+   # Block distance from the nearest player within which mobs tick at 100% vanilla frequency
+   start-distance: 20
+   # Maximum tick interval for distant idle mobs
+   max-tick-freq: 20
+   # Distance divisor controlling how gradually AI tick interval scales past startDistance
+   activation-dist-mod: 8
+   # Lets idle mobs think less often and closer to players while their region takes longer than
+   # overloadedTickMillis per tick. Mobs that are fighting, ridden or leashed are never slowed
+   # down.
+   slow-down-when-overloaded: false
+   # Average tick time from which slowDownWhenOverloaded kicks in, at twice this it has its
+   # full effect. Also used by overloadedDistances
+   overloaded-tick-millis: 40.0
+profiler:
+   # Watches all regions the whole time and remembers the last 10 minutes, so "/willow profiler
+   # why" can say what was slow after it happened. It lowers its own rate if it ever takes more
+   # than 1% of a CPU core.
+   background: true
+   # Sends a summary of the background profiler to the maintainers of Willow every
+   # intervalMinutes, so they know what to make faster next. Nothing is sent as long as there
+   # is no endpoint. It never has names or addresses of players, chat, commands, seeds, world
+   # names, coordinates, file paths or texts from configs in it, but it does have the names and
+   # versions of plugins. "/willow analytics preview" shows exactly what is sent, "/willow
+   # analytics off" or -Dwillow.analytics=false turns it off and "/willow analytics forget" has
+   # everything deleted.
+   analytics: true
+   # Where analytics and uploaded profiles go, has to start with https://. Nothing is ever sent
+   # while this is empty
+   endpoint: ""
+   # How often analytics are sent
+   interval-minutes: 30
+   # Whether profiles you export have the center of every region in them. Analytics never do
+   include-coordinates: false
+   web:
+      # Shows profiles in the browser, see "/willow profiler open". It is started when it is first
+      # needed
+      enabled: true
+      # The address it listens on. 127.0.0.1 can only be reached from the same machine. With
+      # 0.0.0.0 everyone who has the link can read your profiles, also from the internet, and the
+      # link is not encrypted
+      bind: "127.0.0.1"
+      # If it is taken, the next few are tried
+      port: 8787
+      # What the printed link starts with if players or staff reach it another way, like
+      # https://profiler.example.com
+      public-address: ""
+overloaded-distances:
+   # Lowers the simulation distance, and after that the view distance, of the players in a
+   # region that has been taking longer than dynamicActivation.overloadedTickMillis per tick
+   # for a while, one chunk at a time. They go up again slowly once the region has had room for
+   # at least half a minute.
+   # THIS CHANGES GAMEPLAY. While a region is overloaded, everything further away from its
+   # players than the lowered simulation distance stops: farms, crops, redstone, hoppers,
+   # furnaces, mobs and items on the ground stand still and no mobs spawn there. It continues
+   # when the distance goes up again or a player gets closer. Once the view distance is lowered
+   # too, players also see less far. Chunks that are force loaded or kept loaded by a plugin
+   # keep ticking.
+   # Never goes above the distances the server, world and player have, and leaves distances
+   # alone that a plugin has set for a player or a world. Plugins that ask for a player's
+   # distance get the lowered one.
+   enabled: false
+   # The simulation distance is never lowered below this, lower ones stay as they are
+   min-simulation-distance: 5
+   # The view distance is never lowered below this, lower ones stay as they are
+   min-view-distance: 6
