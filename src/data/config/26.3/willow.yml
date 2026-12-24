@@ -648,19 +648,17 @@ profiler:
    # than 1% of a CPU core.
    background: true
    # Sends a summary of the background profiler to the maintainers of Willow every
-   # intervalMinutes, so they know what to make faster next. Nothing is sent as long as there
-   # is no endpoint. It never has names or addresses of players, chat, commands, seeds, world
-   # names, coordinates, file paths or texts from configs in it, but it does have the names and
-   # versions of plugins. "/willow analytics preview" shows exactly what is sent, "/willow
-   # analytics off" or -Dwillow.analytics=false turns it off and "/willow analytics forget" has
-   # everything deleted.
+   # intervalMinutes, so they know what to make faster next. It never has names or addresses of
+   # players, chat, commands, seeds, world names, coordinates, file paths or texts from configs
+   # in it, but it does have your hardware, Java flags and the names and versions of plugins.
+   # "/willow analytics preview" shows exactly what is sent, "/willow analytics off" or
+   # -Dwillow.analytics=false turns it off and "/willow analytics forget" has everything
+   # deleted.
    analytics: true
-   # Where analytics and uploaded profiles go, has to start with https://. Nothing is ever sent
-   # while this is empty
-   endpoint: ""
    # How often analytics are sent
    interval-minutes: 30
-   # Whether profiles you export have the center of every region in them. Analytics never do
+   # Whether profiles you export or share have the center of every region in them. Analytics
+   # never do
    include-coordinates: false
    web:
       # Shows profiles in the browser, see "/willow profiler open". It is started when it is first
