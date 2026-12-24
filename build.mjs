@@ -82,6 +82,7 @@ function shell({ path, title, description, body, kind, scripts = [] }) {
       ${link("downloads.html", "Downloads", "downloads")}
       ${link("docs/getting-started.html", "Documentation", "docs")}
       ${link("docs/config-server.html", "Configuration", "config")}
+      ${link("profiler/index.html", "Profile viewer", "viewer")}
       <a href="${home}">GitHub</a>
     </nav>
     <div class="tools">
@@ -147,15 +148,23 @@ for (const [i, { id }] of pages.entries()) {
   write(`docs/${id}.html`, shell({ path: `docs/${id}.html`, kind: isConfig ? "config" : "docs", title: doc.title, description, body, scripts: isConfig ? ["config.js"] : [] }));
   search.unshift({ t: doc.title, p: `docs/${id}.html`, k: "Page", s: description }, ...doc.headings.map((h) => ({ t: plain(h.text), p: `docs/${id}.html#${h.id}`, k: doc.title, s: "" })));
 }
-write("data/search.json", JSON.stringify(search));
 
 // ---- everything else
 
 for (const folder of ["css", "js", "fonts", "img"]) if (existsSync(join(src, folder))) cpSync(join(src, folder), join(out, folder), { recursive: true });
+// ---- the profile viewer, see tools/update-profiler.mjs
+
+cpSync(join(src, "profiler"), join(out, "profiler"), { recursive: true });
+if (site.collector && !/^https:\/\/[a-z0-9.-]+$/.test(site.collector)) throw new Error("collector has to look like https://profiler.example.com");
+// game servers read this to find out where analytics and shared profiles go
+write("profiler/service.json", JSON.stringify({ collector: site.collector }) + "\n");
+search.push({ t: "Profile viewer", p: "profiler/index.html", k: "Tool", s: "Opens a .willowprofile file in your browser" });
+write("data/search.json", JSON.stringify(search));
+
 write(".nojekyll", "");
 if (site.domain) write("CNAME", site.domain + "\n");
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
-const all = ["", "downloads.html", ...pages.map((p) => `docs/${p.id}.html`)];
+const all = ["", "downloads.html", "profiler/", ...pages.map((p) => `docs/${p.id}.html`)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${all.map((p) => `<url><loc>${site.url}/${p}</loc></url>`).join("")}</urlset>\n`);
 
 // a link that goes nowhere should stop the build, not a visitor

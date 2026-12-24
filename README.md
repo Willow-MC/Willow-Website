@@ -28,6 +28,12 @@ Set `repo` to its address and `released` to `true` in `site.config.mjs`. The dow
 
 Start a server once with a new build in an empty folder, and copy `config/willow.yml` and `config/willow-worlds.yml` to `src/data/config/<version>`. The pages, the search and the number of options follow from that.
 
+## The profile viewer
+
+`src/profiler` is a copy of `tools/profiler/viewer` from Willow. Don't change it here. To take over a newer one, run `node tools/update-profiler.mjs ../Willow`.
+
+`collector` in `site.config.mjs` is where all Willow servers send analytics and shared profiles. Keep the number of people who can push here small.
+
 ## Fonts
 
 Gabarito, Atkinson Hyperlegible Next and JetBrains Mono, all under the SIL Open Font License. The licenses are next to them in `src/fonts`.

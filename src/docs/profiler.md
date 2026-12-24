@@ -37,7 +37,7 @@ This prints a link to the full profile in your browser: the numbers on top, why 
 
 ## Share a profile
 
-`/willow profiler export` writes a `.willowprofile` file. Whoever helps you can drop the file onto the viewer. The coordinates of regions are left out unless you turn them on, but it does name your plugins, worlds and changed options, so only share it with people you trust with that.
+`/willow profiler export` writes a `.willowprofile` file. Whoever helps you can drop it onto the [viewer](../profiler/index.html) on this website. The file is read in the browser and isn't uploaded. The coordinates of regions are left out unless you turn them on, but it does name your plugins, worlds and changed options, so only share it with people you trust with that.
 
 ## What it costs
 

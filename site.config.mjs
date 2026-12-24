@@ -6,6 +6,9 @@ export default {
   org: "https://github.com/willow-mc",
   // Whether everyone can open the repo above. While it is private, the site says that downloads open soon and doesn't link to it.
   released: false,
+  // Where every Willow server sends analytics and shared profiles, like "https://profiler.example.com". Servers look it up twice a
+  // day in profiler/service.json. While it is empty nobody sends anything. Whoever changes it decides where that data goes.
+  collector: "",
   description: "Willow is a Minecraft server for big worlds, a lot of players and long view distances. Every region ticks on its own, spread over all cores of your CPU.",
   // the first one is what the site recommends
   versions: [
