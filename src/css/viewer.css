@@ -1,0 +1,13 @@
+/* Lays the look of this website over the profile viewer. build.mjs adds it, the viewer itself stays as it comes from Willow. */
+@font-face { font-family: Figtree; src: url("../../fonts/Figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+:root:not([data-theme="light"]) {
+  --bg: #0b0f0d; --sunk: #141a17; --hover: #1d2521; --line: #1d2521; --line-2: #37433c;
+  --ink: #f2f6ef; --ink-2: #aeb9af; --ink-3: #8b978d;
+  --accent: #a5dc62; --accent-soft: #263519; --on-accent: #14220a; --good-ink: #a5dc62;
+}
+body { font-family: Figtree, "Segoe UI", system-ui, sans-serif; font-stretch: normal; }
+h1 { font-stretch: normal; letter-spacing: -.02em; font-weight: 700; }
+.top { min-height: 60px; }
+.brand b { font-weight: 700; }
+.home { margin: 0; padding: 24px 20px 40px; text-align: center; }
+.home a { color: var(--ink-2); }

@@ -16,7 +16,7 @@ async function load() {
   if (!answer.ok) throw new Error(answer.status);
   return (await answer.json()).filter((r) => !r.draft).map((r) => {
     const [, mc, build] = /^(.+)-(\d+)$/.exec(r.tag_name) ?? [];
-    const lines = (r.body ?? "").split("\n").map((l) => l.replace(/^[-*#\s]+/, "").trim());
+    const lines = (r.body ?? "").split("\n").filter((l) => !/^\s*(#|\*\*[^*]+\*\*\s*$)|^\s*changes:?\s*$/i.test(l)).map((l) => l.replace(/^[-*#\s]+/, "").replace(/\s*\([0-9a-f]{7,40}\)\s*$/, "").trim());
     return { mc, build, jar: r.assets.find((a) => a.name.endsWith(".jar")), date: new Date(r.published_at), what: lines.find((l) => l && !/^willow /i.test(l)) ?? "" };
   }).filter((r) => r.mc && r.jar);
 }
@@ -25,11 +25,11 @@ async function show(version) {
   for (const b of tabs.children) b.setAttribute("aria-pressed", b.dataset.id === version.id);
   const box = el("div", null, "latest"), words = el("div");
   box.append(words);
-  words.append(el("h2", "Willow for " + version.id), el("p", version.note));
+  words.append(el("h2", "Willow " + version.id), el("p", version.note));
   place.replaceChildren(box);
   if (!repo) {
-    words.append(el("p", "The first public builds open here soon. Until then you can read what Willow does and plan your switch."));
-    box.append(link("docs/getting-started.html", "Read the guide", "button"));
+    words.append(el("p", "No public builds yet."));
+    box.append(link("docs/getting-started", "Installation guide", "button quiet"));
     return;
   }
   let mine;
@@ -40,12 +40,12 @@ async function show(version) {
   }
   if (!box.isConnected) return;
   if (!mine?.length) { // no answer from GitHub, or nothing published yet
-    words.append(el("p", mine ? "There is no build for this version yet." : "The list of builds could not be loaded. You find all of them on GitHub."));
-    box.append(link(repo + "/releases", "Open the builds on GitHub", "button"));
+    words.append(el("p", mine ? "No builds for this version yet." : "The builds could not be loaded."));
+    box.append(link(repo + "/releases", "Builds on GitHub", "button quiet"));
     return;
   }
   const [first, ...older] = mine;
-  words.append(el("p", `Build ${first.build} from ${day(first.date)}, ${Math.round(first.jar.size / 1048576)} MB`));
+  words.append(el("p", `Build ${first.build}, ${day(first.date)}, ${Math.round(first.jar.size / 1048576)} MB`));
   box.append(link(first.jar.browser_download_url, `Download build ${first.build}`, "button"));
   if (!older.length) return;
   const list = el("ol", null, "builds");

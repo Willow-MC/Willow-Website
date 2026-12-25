@@ -1,1 +1,5 @@
 dist/
+art/out/
+art/draft/
+art/assets.txt
+__pycache__/

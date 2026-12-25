@@ -30,7 +30,7 @@ const rich = (text) => { // links and quoted names
 function explain(node, path) {
   const why = el("div", "why");
   let items;
-  for (const line of node.docs ?? ["The file has no description for this one."]) {
+  for (const line of node.docs ?? ["No description."]) {
     if (line.startsWith("- ")) {
       if (!items) why.append(items = el("ul"));
       const li = el("li");
@@ -60,8 +60,8 @@ function option(node, path) {
     const [text, cls] = shown(node);
     button.append(el("span", "val " + cls, text));
   }
-  if (node.gameplay) button.append(el("span", "tag", "Changes gameplay"));
-  if (node.experimental) button.append(el("span", "tag", "Experimental"));
+  if (node.gameplay) button.append(el("span", "mark", "Changes gameplay"));
+  if (node.experimental) button.append(el("span", "mark", "Experimental"));
   wrap.append(button);
   if (node.docs || !node.children) {
     button.setAttribute("aria-expanded", false);

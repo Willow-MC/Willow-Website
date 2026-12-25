@@ -8,7 +8,7 @@ Willow's own commands start with `/willow`. Most need operator rights, or a perm
 |---|---|
 | `/willow help` | Lists the commands |
 | `/willow reload` | Reads the configuration again |
-| `/willow profiler` | Finds out [why the server is slow](profiler.html) |
+| `/willow profiler` | Shows [what slows the server down](profiler.html) |
 | `/willow regionbar <tps_bar or ram_bar>` | Shows a bar with the TPS or memory of your region |
 | `/willow regiondata` | Shows data about regions |
 | `/willow setmaxplayers <count>` | Changes how many players can join |
@@ -26,7 +26,7 @@ Willow's own commands start with `/willow`. Most need operator rights, or a perm
 
 ## PvP
 
-`/kbsync`, `/fastcrystals`, `/windcharges` and `/consistentdurability` take `on`, `off`, `status` and `reset`. The page about [PvP](combat.html) explains them.
+`/kbsync`, `/fastcrystals`, `/windcharges` and `/consistentdurability` take `on`, `off`, `status` and `reset`. See [PvP options](combat.html).
 
 ## Permissions
 

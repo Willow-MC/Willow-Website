@@ -1,0 +1,326 @@
+{
+ "shipped": {
+  "crowd1000": {
+   "willow": {
+    "value": 12.61,
+    "low": 11.1,
+    "high": 14.42,
+    "runs": 5
+   },
+   "petal": {
+    "value": 33.01,
+    "low": 32.06,
+    "high": 38.2,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 423.08,
+    "low": 404.6,
+    "high": 527.87,
+    "runs": 5
+   }
+  },
+  "crowd1000tps": {
+   "willow": {
+    "value": 20,
+    "low": 20,
+    "high": 20,
+    "runs": 5
+   },
+   "petal": {
+    "value": 20,
+    "low": 19.99,
+    "high": 20,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 2.38,
+    "low": 1.93,
+    "high": 2.47,
+    "runs": 5
+   }
+  },
+  "crowd1000cpu": {
+   "willow": {
+    "value": 1.586,
+    "low": 1.521,
+    "high": 1.66,
+    "runs": 5
+   },
+   "petal": {
+    "value": 2.956,
+    "low": 2.902,
+    "high": 3.213,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 4.552,
+    "low": 4.38,
+    "high": 4.677,
+    "runs": 5
+   }
+  },
+  "crowd1000memory": {
+   "willow": {
+    "value": 543,
+    "low": 512.8,
+    "high": 591.4,
+    "runs": 5
+   },
+   "petal": {
+    "value": 1955.2,
+    "low": 1895.6,
+    "high": 1975.4,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 1251.9,
+    "low": 1232.4,
+    "high": 1400.9,
+    "runs": 5
+   }
+  },
+  "crowd600": {
+   "willow": {
+    "value": 5.76,
+    "low": 5.75,
+    "high": 6.27,
+    "runs": 5
+   },
+   "petal": {
+    "value": 16.71,
+    "low": 15.94,
+    "high": 17.36,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 112.98,
+    "low": 107.82,
+    "high": 122.84,
+    "runs": 5
+   }
+  },
+  "crowd600tps": {
+   "willow": {
+    "value": 20,
+    "low": 20,
+    "high": 20,
+    "runs": 5
+   },
+   "petal": {
+    "value": 20,
+    "low": 20,
+    "high": 20,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 8.82,
+    "low": 8.11,
+    "high": 9.25,
+    "runs": 5
+   }
+  },
+  "chunky": {
+   "willow": {
+    "value": 985.05,
+    "low": 927.42,
+    "high": 989.06,
+    "runs": 5
+   },
+   "petal": {
+    "value": 671.08,
+    "low": 660.9,
+    "high": 674.45,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 580.17,
+    "low": 576.46,
+    "high": 581.13,
+    "runs": 5
+   }
+  },
+  "chunkycpu": {
+   "willow": {
+    "value": 257.22,
+    "low": 249.92,
+    "high": 279.11,
+    "runs": 5
+   },
+   "petal": {
+    "value": 469.31,
+    "low": 464.19,
+    "high": 473.3,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 463.78,
+    "low": 459.79,
+    "high": 467.37,
+    "runs": 5
+   }
+  },
+  "generate": {
+   "willow": {
+    "value": 1196.2,
+    "low": 1141.6,
+    "high": 1218.1,
+    "runs": 5
+   },
+   "petal": {
+    "value": 788.7,
+    "low": 770.92,
+    "high": 791.4,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 793.13,
+    "low": 783.89,
+    "high": 799.53,
+    "runs": 5
+   }
+  },
+  "fly": {
+   "willow": {
+    "value": 22667,
+    "low": 22409,
+    "high": 23406,
+    "runs": 5
+   },
+   "petal": {
+    "value": 8609,
+    "low": 8148,
+    "high": 8971,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 8677,
+    "low": 8455,
+    "high": 8859,
+    "runs": 5
+   }
+  },
+  "view": {
+   "willow": {
+    "value": 9.2066,
+    "low": 9.0327,
+    "high": 10.162,
+    "runs": 5
+   },
+   "petal": {
+    "value": 10.858,
+    "low": 10.767,
+    "high": 11.045,
+    "runs": 5
+   },
+   "canvas": {
+    "value": 10.861,
+    "low": 10.619,
+    "high": 10.936,
+    "runs": 5
+   }
+  }
+ },
+ "same": {
+  "crowd1000": {
+   "willow": {
+    "value": 32.29,
+    "low": 30.93,
+    "high": 33.23,
+    "runs": 3
+   },
+   "petal": {
+    "value": 31.63,
+    "low": 31.44,
+    "high": 32.22,
+    "runs": 3
+   }
+  },
+  "crowd1000cpu": {
+   "willow": {
+    "value": 2.364,
+    "low": 2.36,
+    "high": 2.483,
+    "runs": 3
+   },
+   "petal": {
+    "value": 3.298,
+    "low": 3.196,
+    "high": 3.347,
+    "runs": 3
+   }
+  },
+  "crowd600": {
+   "willow": {
+    "value": 15.98,
+    "low": 15.6,
+    "high": 16.92,
+    "runs": 3
+   },
+   "petal": {
+    "value": 16.14,
+    "low": 15.97,
+    "high": 16.29,
+    "runs": 3
+   }
+  },
+  "crowd600cpu": {
+   "willow": {
+    "value": 0.925,
+    "low": 0.917,
+    "high": 0.98,
+    "runs": 3
+   },
+   "petal": {
+    "value": 1.885,
+    "low": 1.879,
+    "high": 1.892,
+    "runs": 3
+   }
+  }
+ },
+ "old": {
+  "chunky": {
+   "petal": {
+    "value": 359.27,
+    "low": 351.83,
+    "high": 441.01,
+    "runs": 3
+   },
+   "canvas": {
+    "value": 247.1,
+    "low": 243.73,
+    "high": 247.1,
+    "runs": 3
+   }
+  },
+  "generate": {
+   "petal": {
+    "value": 485.02,
+    "low": 482.62,
+    "high": 489.82,
+    "runs": 3
+   },
+   "canvas": {
+    "value": 485.43,
+    "low": 485.43,
+    "high": 486.61,
+    "runs": 3
+   }
+  },
+  "crowd1000": {
+   "petal": {
+    "value": 50.25,
+    "low": 45.36,
+    "high": 51.34,
+    "runs": 3
+   },
+   "canvas": {
+    "value": 406.24,
+    "low": 401.68,
+    "high": 439.09,
+    "runs": 3
+   }
+  }
+ }
+}

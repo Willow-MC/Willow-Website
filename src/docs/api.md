@@ -1,8 +1,8 @@
 # Plugin API
 
-Willow has the whole API of Paper and Folia, and a few things of its own for plugins that move items around. They are in the package `io.willowmc.willow.api`.
+You only need this page if your plugin gives, takes or stores items. For everything else, Willow has the full Paper and Folia API, and the same rule as Folia: only access a block, entity or player on the thread that owns it.
 
-Everything from Folia about schedulers and regions applies here too. Its rule is short: only touch a block, entity or player on the thread that owns it.
+The additions are in `io.willowmc.willow.api`. Declare the support in your plugin first:
 
 ```yaml plugin.yml
 willow-supported: true
@@ -21,7 +21,7 @@ There are 256 for each player. If you ask for fewer rows than before, the items 
 
 ## Give items safely
 
-Use `grant` for rewards and purchases. The anti-dupe knows then that these items are meant to appear, and the log says why.
+Use `grant` for rewards and purchases. This tells the anti-dupe that the items are intended, and logs the reason.
 
 ```java
 boolean done = Willow.grant(player, "shop: diamonds", () -> {
@@ -33,7 +33,7 @@ boolean done = Willow.grant(player, "shop: diamonds", () -> {
 
 It returns `false` without running anything if the player is dead, leaving or changing regions. `Willow.canMoveItems(player)` tells you the same in advance.
 
-## Save right now
+## Save a player
 
 `Willow.save(player)` writes a player's file in the background. It completes once this state, or a newer one, is on the disk.
 
@@ -42,6 +42,7 @@ It returns `false` without running anything if the player is dead, leaving or ch
 | Event | When |
 |---|---|
 | `DupeFindingEvent` | The anti-dupe noticed something. It says who, which item, and whether it was stopped. |
+| `FreecamFindingEvent` | A player tried something that is only possible with freecam, like opening a chest behind a wall. Only on 26.2. |
 | `RefusedPacketsEvent` | The server ignored packets of a player. Called at most once every few seconds for each kind. |
 
-Both are called on another thread, after the server has already dealt with it.
+They are called on another thread, after the server has already dealt with it.

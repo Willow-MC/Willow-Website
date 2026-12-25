@@ -1,59 +1,40 @@
-# How the configuration works
+# Which options to change
 
-Willow has two files of its own, next to the ones from Minecraft and Paper. Both are written on the first start, with an explanation above almost every option.
+You don't have to change anything. Willow starts with vanilla gameplay and works without setup. Start here when you want something specific from your server.
 
-| File | Applies to |
-|---|---|
-| `config/willow.yml` | the whole server |
-| `config/willow-worlds.yml` | your worlds |
+## Survival server
 
-New options are added to your files when you update, and your own values stay.
+Players put weeks into their bases and items, so those are what you need to protect. The [security page](security.html) has a setup you can copy.
 
-## Change something
+## Lag with many players
 
-1. Find the option, here or in the file. The search on the [server options](config-server.html) page looks through the names and the explanations.
-2. Change it and save the file.
-3. Restart the server, or run `/willow reload`.
+Find out why before you change options. Type `/willow profiler why` while it lags, or shortly after. It often names the option that helps.
 
-> [!NOTE]
-> Reloading is handy while you try things out. Some options are only read at the start, and a reload on a busy server can cause trouble, so restart it when you can.
-
-## Good first changes
-
-Everything here is off by default because it changes something somebody could notice.
-
-### Keep bases hidden
-
-Beds are only sent to players who are close, so a modified client can't find bases by them.
-
-```yaml config/willow-worlds.yml
-hidden-blocks:
-   enabled: true
-```
-
-### Find lag machines
-
-Warns staff about the small area that slows a region down, and pauses only that area.
-
-```yaml config/willow.yml
-lag-machines:
-   enabled: true
-```
-
-### Survive a full evening
-
-Mobs far from players already think less often. This also slows down idle mobs that are close, but only while their region is overloaded.
+If too many mobs are the reason, this slows down idle mobs near players, but only while their region can't keep up:
 
 ```yaml config/willow.yml
 dynamic-activation:
    slow-down-when-overloaded: true
 ```
 
-### Load chunks more politely
-
-Search for structures away from the tick. Cartographers, eyes of ender and dolphins can otherwise stop everything around a player for seconds.
+If the server freezes for seconds when somebody uses a cartographer, an eye of ender or a dolphin, move the structure search to the background:
 
 ```yaml config/willow.yml
 chunk-system:
    search-structures-in-background: true
 ```
+
+## PvP server
+
+Here, players mostly complain about ping. The [PvP options](combat.html) make fights less dependent on it, and you can try them during a fight.
+
+## Everything else
+
+If you know what you're looking for, both files have a page with a search:
+
+| File | Applies to |
+|---|---|
+| [`config/willow.yml`](config-server.html) | the whole server |
+| [`config/willow-worlds.yml`](config-worlds.html) | your worlds |
+
+After a change, restart the server. `/willow reload` is fine for a test server, but some options need the restart, and a busy server shouldn't be reloaded. Updates add new options to your files and keep your values.

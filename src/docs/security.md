@@ -1,43 +1,94 @@
 # Security
 
-Willow protects a server in four ways. They are independent, and most can be tuned or turned off.
+On a survival server, two things do the most damage: cheaters who find bases, and items that get duplicated. This page helps you protect your server against both.
 
-| Part | Default | Where |
-|---|---|---|
-| Anti-dupe | on | `security.anti-dupe` |
-| Plugin hider | on | `plugin-hider` |
-| Hidden blocks | off | `hidden-blocks` in `willow-worlds.yml` |
-| Anti-freecam | off | `security.anti-freecam` |
+## Recommended setup
 
-## Anti-dupe
+Anti-dupe and plugin hiding are already on. The rest is off, because it costs some performance or because players could notice it. For a survival server like DonutSMP, it's worth it:
 
-Every click, drop and transfer is checked before it counts. Items can't be moved while a player is dead, leaving, or on the way to another region, which is when most dupes happen. Valuable items carry a serial number, so a copy is noticed.
+```yaml config/willow.yml
+security:
+   hidden-seed:
+      enabled: true
+   anti-freecam:
+      enabled: true
+lag-machines:
+   enabled: true
+```
 
-What the server does with a duplicated item depends on `security.anti-dupe.mode`:
+```yaml config/willow-worlds.yml
+hidden-blocks:
+   enabled: true
+   blocks:
+   - "#minecraft:beds"
+   - "minecraft:chest"
+   - "minecraft:trapped_chest"
+   - "minecraft:barrel"
+   - "minecraft:spawner"
+```
 
-- `AUDIT` only writes it down.
-- `CANCEL` stops it.
-- `QUARANTINE`, the default, stops it and keeps the item, so staff can give it back if it was a mistake.
+Restart the server afterwards. The rest of this page explains what you just turned on and where its limits are. You still need staff and an anticheat.
 
-`/willow security status` shows what was found, and `/willow security restore <id>` gives an item back. Everyone with `willow.security.notify` gets a message in chat.
+## Keep bases hidden
 
-## Plugin hider
+There are three ways to find a base without exploring: looking through the ground, searching for its blocks, and cracking the seed. Each one needs its own protection.
 
-Players can't find out which plugins you run. Commands they don't know about get the same answer as commands that don't exist, also in tab completion.
+### Anti-freecam
+
+With freecam, a player moves the camera underground and looks for bases there. A normal server has already sent them everything. With anti-freecam, caves and underground bases are only sent once the player could see them, and opening chests or breaking blocks through walls is blocked.
+
+Chunks have to be sent again when a player sees more of them, which costs some tick time and bandwidth.
+
+**Limits:** whatever the sky shines on is still sent, and so is everything close to the player. Caves in the Nether and the End aren't hidden.
+
+### Hidden blocks
+
+Bases on the surface can't be hidden like that, but the blocks that give them away can. Beds are only sent to players within 16 blocks, and the setup above adds chests and spawners. You can change the list and the distance.
+
+### Hidden seed
+
+With your seed, a cheater knows where every structure, ore and slime chunk is. They can calculate it from what they find in the world. The hidden seed uses a long random key for these instead, so the calculated seed is worthless.
+
+- In a **new world**, everything uses the key.
+- In an **existing world**, only structures, ores and decorations in new chunks do. The terrain keeps the old seed, so there are no chunk borders.
 
 > [!WARNING]
-> Players only see and use the commands in `plugin-hider.visible-commands`. If players tell you that a command is missing, add it there. The console tells you once when somebody tries one that isn't on the list.
+> The key is in `willow-hidden-seed.properties` in the folder of each dimension. Back it up with your world and never share it.
 
-To allow everything from a plugin at once, add its name to `plugin-hider.trusted-plugins`. Operators see everything.
+This is only available on 26.2.
 
-## Hidden blocks
+## Keep the economy fair
 
-Beds, and any other block you list, are only sent to players who are close to them. Everyone else gets air in their place, in every packet that could tell where they are. Turn it on in `config/willow-worlds.yml`.
+### Anti-dupe
 
-## Anti-freecam
+Willow checks every inventory click. If items appear that weren't there before, it undoes the click, keeps a copy of the items and tells staff with the permission `willow.security.notify`.
 
-Hides caves, geodes and buried containers a player can't see, and rejects actions through walls. It is off by default: chunks have to be sent again when more of them comes into view, which costs tick time and bandwidth.
+If that ever hits an honest player, look up the case with `/willow security status` and return the item with `/willow security restore <id>`. This works until the next restart.
 
-## Lag machines
+To only log dupes, set `security.anti-dupe.mode` to `AUDIT`. `CANCEL` undoes them without keeping a copy.
 
-`lag-machines` finds the five by five chunks that take a large part of every tick while their region can't keep up. It warns staff, and can pause redstone and block entities there for a while. Nothing is removed.
+**Limits:** if Willow can't explain where items came from, it only logs the first time. Items that don't stack, like tools and shulker boxes, get a serial number. Duplicates of them are reported, but not removed.
+
+## Give attackers less to work with
+
+### Plugin hiding
+
+Someone who knows your plugins can look for their exploits. For players, commands they can't use look like commands that don't exist.
+
+> [!WARNING]
+> Players can only use the commands in `plugin-hider.visible-commands`. If players miss a command, add it there. To allow all commands of a plugin, add it to `plugin-hider.trusted-plugins`.
+
+### Hidden player data
+
+A normal server also sends details that only help cheaters. Willow leaves them out, even if anti-freecam is off:
+
+- the health and exact gear of other players
+- the contents of shulker boxes and bundles on the ground
+- where a wither spawned, a dragon died or an end portal opened
+- entity IDs that show which area was loaded first
+
+### Lag machines
+
+Some players build machines just to slow the server down. If an area of 5x5 chunks takes 10 ms or more per tick and its region can't keep up, Willow warns staff and pauses the redstone, block entities and minecarts there for a while. Nothing is removed.
+
+If you'd rather decide yourself, set `lag-machines.stop` to `false` and you only get the warnings.

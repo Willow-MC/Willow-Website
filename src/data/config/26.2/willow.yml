@@ -362,7 +362,7 @@ combat:
 security:
    # Master toggle for Willow's native security engine (Anti-Dupe + Anti-Freecam)
    enabled: true
-   # Permission required to receive security alerts in chat
+   # Permission required to receive anti-dupe alerts in chat
    notify-permission: "willow.security.notify"
    anti-dupe:
       # Enables Willow's native anti-dupe transaction and packet engine
@@ -422,13 +422,25 @@ security:
             ]
          allowed-creative-uuids: [
             ]
+   hidden-seed:
+      # Generates worlds from a random 256 bit key instead of their seed, so seed crackers find
+      # nothing and /seed is just a number. Terrain, structures and ores are as in vanilla, only
+      # not the ones the seed would give. New worlds are hidden completely. In worlds that already
+      # have chunks, only structures, ores and other features of new chunks are, terrain and
+      # biomes keep following the seed so there are no cliffs, and eyes of ender lead to other
+      # strongholds. The key is in willow-hidden-seed.properties in the folder of each dimension:
+      # back it up and never share it. A dimension that has a key keeps using it when this is
+      # turned off. Needs a restart
+      enabled: false
    anti-freecam:
       # Hides caves, geodes and buried containers a player can't see, and rejects actions through
       # walls. Off by default: chunks are sent again when more of them comes into view, which
       # costs tick time and bandwidth. The strip options, scrambled entity ids and the salted
       # biome seed work without it
       enabled: false
-      # Anti-freecam action mode: AUDIT, CANCEL, or KICK
+      # What happens to actions that are impossible without freecam: CANCEL stops them, AUDIT lets
+      # them happen. Both write them to the log and tell plugins, alerts and punishments are up to
+      # the anticheat
       mode: "CANCEL"
       validate-block-break: true
       validate-block-interact: true
@@ -485,8 +497,6 @@ security:
       # Salts the client-facing hashed biome seed per boot to defeat world-seed verification and
       # biome seed-crackers
       randomize-client-biome-seed: true
-      kick-threshold: 18.0
-      decay-per-second: 1.0
       bypass-permission: "willow.security.bypass"
 plugin-hider:
    # Keeps players from finding out which plugins the server runs. Commands they don't know
